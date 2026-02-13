@@ -1,0 +1,1232 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terraform AWS Architecture Viewer</title>
+  <style>
+    :root {
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #0f766e;
+      --dep: #ef6c00;
+      --ref: #2563eb;
+      --cloud: #111827;
+      --vpc: #7c3aed;
+      --az: #06b6d4;
+      --subnet-public: #22c55e;
+      --subnet-private: #f59e0b;
+      --module: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Segoe UI", "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #fafcff 0%, #eef3f8 100%);
+    }
+    .shell { max-width: 1560px; margin: 0 auto; padding: 16px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 18px rgba(2, 6, 23, .07);
+    }
+    .tabs { display: flex; gap: 8px; }
+    button, select, input {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hint { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
+
+    #canvas {
+      margin-top: 10px;
+      min-height: 80vh;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      display: grid;
+      grid-template-columns: 1fr;
+      overflow: hidden;
+    }
+    #canvas.detail-open { grid-template-columns: 1fr 390px; }
+    #mapWrap {
+      position: relative;
+      overflow: auto;
+      background:
+        radial-gradient(circle at 12px 12px, #e8edf4 1px, transparent 1px) 0 0 / 24px 24px,
+        #f8fbff;
+    }
+    #map {
+      position: relative;
+      min-width: 1180px;
+      min-height: 760px;
+      padding: 16px;
+    }
+    #edgeSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .group {
+      position: absolute;
+      border-radius: 10px;
+      background: rgba(255,255,255,.72);
+    }
+    .groupTitle {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255,255,255,.85);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    .groupTitle img { width: 16px; height: 16px; object-fit: contain; }
+
+    .cloud { border: 1px solid var(--cloud); }
+    .region { border: 1px dashed #64748b; }
+    .vpc { border: 1px solid var(--vpc); }
+    .az { border: 1px dashed var(--az); }
+    .subnet-public { border: 1px dashed var(--subnet-public); }
+    .subnet-private { border: 1px dashed var(--subnet-private); }
+    .module { border: 1px dashed var(--module); }
+    .module.clickable { cursor: pointer; }
+
+    .node {
+      position: absolute;
+      width: 96px;
+      min-height: 78px;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      background: #fff;
+      padding: 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .15s ease, opacity .2s ease;
+      z-index: 3;
+    }
+    .node:hover { transform: translateY(-1px); box-shadow: 0 8px 16px rgba(2, 6, 23, .11); }
+    .node.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(15,118,110,.2); }
+    .node img { width: 36px; height: 36px; object-fit: contain; display: block; margin: 0 auto 4px; }
+    .nodeLabel {
+      font-size: 10px;
+      color: #374151;
+      line-height: 1.2;
+      word-break: break-word;
+      max-height: 26px;
+      overflow: hidden;
+    }
+
+    #detail {
+      border-left: 1px solid var(--line);
+      background: #fcfdff;
+      padding: 14px;
+      overflow: auto;
+      display: none;
+    }
+    #canvas.detail-open #detail { display: block; }
+    #detail h3, #detail h4 { margin: 6px 0 10px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .edgeItem { font-size: 11px; padding: 4px 0; border-bottom: 1px dashed #e1e8f0; color: #334155; }
+    .warn { color: #b42318; font-size: 12px; }
+    .bootOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      backdrop-filter: blur(1px);
+    }
+    .bootDialog {
+      width: min(620px, calc(100vw - 24px));
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 14px 32px rgba(2, 6, 23, .24);
+    }
+    .bootTitle { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+    .bootSub { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .bootRow { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+    .bootRowSingle { margin-bottom: 8px; }
+    .bootErr { color: #b42318; font-size: 12px; min-height: 16px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1120px) {
+      .toolbar { grid-template-columns: 1fr; }
+      #canvas { grid-template-columns: 1fr; }
+      #detail { border-left: 0; border-top: 1px solid var(--line); }
+      #map { min-width: 900px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="toolbar">
+      <div class="tabs">
+        <button data-tab="architecture" class="active">Architecture</button>
+        <button data-tab="module">Module</button>
+        <button data-tab="dependency">Dependency</button>
+      </div>
+      <select id="moduleFilter"></select>
+      <button id="scanBtn" type="button">Scan Terraform</button>
+      <label><input id="upload" type="file" accept="application/json" /></label>
+    </div>
+    <p class="hint">Nested AWS Cloud/VPC/AZ/Subnet map with directional arrows (`depends_on` solid, `references` dashed).</p>
+
+    <div id="canvas">
+      <div id="mapWrap">
+        <div id="map"><svg id="edgeSvg"></svg></div>
+      </div>
+      <aside id="detail">
+        <h3>Node Detail</h3>
+        <p class="meta">Click a node to inspect details and highlight dependency arrows.</p>
+        <div id="detailBody" class="meta">No node selected.</div>
+        <h4>Edges</h4>
+        <div id="edgeList"></div>
+        <h4>Warnings</h4>
+        <div id="warnings"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="bootOverlay" class="bootOverlay">
+    <div class="bootDialog">
+      <h3 class="bootTitle">데이터 소스를 선택하세요</h3>
+      <p class="bootSub">기본 파일 자동 로딩 없이 시작합니다. 폴더 스캔 또는 JSON 업로드를 선택하세요.</p>
+      <div class="bootRow">
+        <input id="scanDirInput" type="text" placeholder="예: /app/terraform 또는 D:\\infra\\terraform" />
+        <button id="scanDirBtn" type="button">Scan Folder</button>
+      </div>
+      <div class="bootRowSingle">
+        <input id="bootUpload" type="file" accept="application/json" />
+      </div>
+      <div id="bootError" class="bootErr"></div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      sessionId: "default",
+      graph: null,
+      tab: "architecture",
+      selectedNodeId: "",
+      selectedModulePath: "",
+      highlightedIds: null,
+      layout: { nodes: new Map() }
+    };
+
+    const mapEl = document.getElementById("map");
+    const moduleFilter = document.getElementById("moduleFilter");
+    const scanBtn = document.getElementById("scanBtn");
+    const bootOverlay = document.getElementById("bootOverlay");
+    const scanDirInput = document.getElementById("scanDirInput");
+    const scanDirBtn = document.getElementById("scanDirBtn");
+    const bootUpload = document.getElementById("bootUpload");
+    const bootError = document.getElementById("bootError");
+    const detailBody = document.getElementById("detailBody");
+    const edgeList = document.getElementById("edgeList");
+    const warningsEl = document.getElementById("warnings");
+
+    const NODE_W = 96;
+    const NODE_H = 78;
+    const NODE_MARGIN = 20;
+    const NODE_GX = 14;
+    const NODE_GY = 14;
+    const MODULE_W = 320;
+    const SUBNET_W = 360;
+    const SUBNET_GAP = 18;
+    const AZ_GAP = 18;
+
+    async function fetchGraph() {
+      const res = await fetch(`/api/v1/graph?sessionId=${encodeURIComponent(state.sessionId)}`);
+      if (!res.ok) throw new Error(await res.text());
+      state.graph = await res.json();
+      renderModules();
+      state.selectedNodeId = "";
+      state.highlightedIds = null;
+      render();
+    }
+
+    function closeBootOverlay() {
+      bootOverlay.classList.add("hidden");
+      bootError.textContent = "";
+    }
+
+    function showBootError(message) {
+      bootError.textContent = message || "요청 처리 중 오류가 발생했습니다.";
+    }
+
+    async function uploadFile(file) {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/v1/upload", { method: "POST", body: fd });
+      if (!res.ok) throw new Error(await res.text());
+      const body = await res.json();
+      state.sessionId = body.sessionId;
+      await fetchGraph();
+      closeBootOverlay();
+    }
+
+    async function scanFolder(dir) {
+      const q = dir && dir.trim() !== "" ? `?dir=${encodeURIComponent(dir.trim())}` : "";
+      const res = await fetch(`/api/v1/scan${q}`, { method: "POST" });
+      if (!res.ok) throw new Error(await res.text());
+      const body = await res.json();
+      state.sessionId = body.sessionId;
+      await fetchGraph();
+      closeBootOverlay();
+    }
+
+    function renderModules() {
+      moduleFilter.innerHTML = `<option value="">all modules</option>`;
+      for (const m of state.graph.modules) {
+        const op = document.createElement("option");
+        op.value = m.path;
+        op.textContent = `${m.path} (${m.resourceCount})`;
+        moduleFilter.appendChild(op);
+      }
+    }
+
+    function computeVisibleGraph() {
+      const selectedModule = moduleFilter.value;
+      let nodes = [...state.graph.nodes];
+      let edges = [...state.graph.edges];
+
+      if (state.tab === "module" && selectedModule) {
+        nodes = nodes.filter(n => n.modulePath === selectedModule);
+      }
+
+      const ids = new Set(nodes.map(n => n.id));
+      edges = edges.filter(e => ids.has(e.source) && ids.has(e.target));
+      return { nodes, edges };
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function cloudIcon() {
+      return "/icons/Architecture-Group-Icons_07312025/AWS-Cloud_32.svg";
+    }
+
+    function inferSubnetType(node) {
+      if (node.subnetType === "public" || node.subnetType === "private") return node.subnetType;
+      const t = node.resourceType || "";
+      if (t === "aws_nat_gateway" || t === "aws_lb" || t === "aws_internet_gateway") return "public";
+      return "private";
+    }
+
+    function inferPlacementClass(node) {
+      if (node.placementClass) return node.placementClass;
+      if ((node.placementScope || "region") !== "vpc") return "regional";
+      const azs = Array.isArray(node.availabilityZones) ? node.availabilityZones.filter(Boolean) : [];
+      const subnets = Array.isArray(node.subnetIds) ? node.subnetIds.filter(Boolean) : [];
+      if (azs.length > 1 || subnets.length > 1) return "multi-az";
+      return "single-az";
+    }
+
+    function buildPlacement(nodes) {
+      const regionGroups = new Map();
+      const vpcNodes = [];
+      for (const n of nodes) {
+        if ((n.placementScope || "region") === "vpc") {
+          vpcNodes.push(n);
+        } else {
+          if (!regionGroups.has(n.modulePath)) regionGroups.set(n.modulePath, []);
+          regionGroups.get(n.modulePath).push(n);
+        }
+      }
+
+      const singleAzNodes = [];
+      const multiAzGroups = new Map();
+      for (const n of vpcNodes) {
+        const cls = inferPlacementClass(n);
+        if (cls === "multi-az") {
+          if (!multiAzGroups.has(n.modulePath)) multiAzGroups.set(n.modulePath, []);
+          multiAzGroups.get(n.modulePath).push(n);
+        } else {
+          singleAzNodes.push(n);
+        }
+      }
+
+      const moduleAZCounter = new Map();
+      for (const n of singleAzNodes) {
+        const az = n.availabilityZone || ((n.availabilityZones && n.availabilityZones[0]) || "");
+        if (!az) continue;
+        if (!moduleAZCounter.has(n.modulePath)) moduleAZCounter.set(n.modulePath, new Map());
+        const m = moduleAZCounter.get(n.modulePath);
+        m.set(az, (m.get(az) || 0) + 1);
+      }
+
+      const moduleDefaultAZ = new Map();
+      for (const [modulePath, counter] of moduleAZCounter.entries()) {
+        let best = "";
+        let bestN = -1;
+        for (const [az, c] of counter.entries()) {
+          if (c > bestN) {
+            best = az;
+            bestN = c;
+          }
+        }
+        if (best) moduleDefaultAZ.set(modulePath, best);
+      }
+
+      const azNames = [...new Set(singleAzNodes
+        .flatMap(n => [n.availabilityZone, ...(Array.isArray(n.availabilityZones) ? n.availabilityZones : [])])
+        .filter(Boolean))].sort();
+      if (azNames.length === 0) {
+        azNames.push("Availability Zone 1", "Availability Zone 2");
+      }
+
+      const singleAzPlacement = [];
+      for (const n of singleAzNodes) {
+        const az = n.availabilityZone
+          || ((Array.isArray(n.availabilityZones) && n.availabilityZones[0]) || "")
+          || moduleDefaultAZ.get(n.modulePath)
+          || azNames[0];
+        const subnetType = inferSubnetType(n);
+        singleAzPlacement.push({ node: n, az, subnetType });
+      }
+
+      return { azNames, singleAzPlacement, regionGroups, multiAzGroups };
+    }
+
+    function layoutNested(nodes) {
+      const { azNames, singleAzPlacement, regionGroups, multiAzGroups } = buildPlacement(nodes);
+
+      const grouped = new Map();
+      for (const az of azNames) {
+        grouped.set(az, { public: new Map(), private: new Map() });
+      }
+
+      for (const p of singleAzPlacement) {
+        if (!grouped.has(p.az)) grouped.set(p.az, { public: new Map(), private: new Map() });
+        const bucket = grouped.get(p.az)[p.subnetType === "public" ? "public" : "private"];
+        if (!bucket.has(p.node.modulePath)) bucket.set(p.node.modulePath, []);
+        bucket.get(p.node.modulePath).push(p.node);
+      }
+
+      const cloud = { x: 20, y: 20 };
+      const region = { x: 46, y: 68 };
+      const vpc = { x: 60, y: 68 };
+      const azLayouts = [];
+      const regionLayouts = [];
+
+      const regionModules = [...regionGroups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      const regionCols = Math.max(1, Math.min(4, regionModules.length || 1));
+      const regionModW = 320;
+      const regionGapX = 14;
+      const regionInnerPad = 12;
+      let regionMaxBottom = region.y + 42;
+
+      regionModules.forEach(([modulePath, moduleNodes], i) => {
+        const col = i % regionCols;
+        const row = Math.floor(i / regionCols);
+        const modX = region.x + regionInnerPad + col * (regionModW + regionGapX);
+        const modY = region.y + 34 + row * (170 + 12);
+        const rows = Math.max(1, Math.ceil(moduleNodes.length / 2));
+        const modH = 34 + 10 + rows * (NODE_H + NODE_MARGIN * 2) + (rows - 1) * NODE_GY + 10;
+        regionLayouts.push({ modulePath, nodes: moduleNodes, x: modX, y: modY, w: regionModW, h: modH });
+        regionMaxBottom = Math.max(regionMaxBottom, modY + modH);
+      });
+
+      const regionModulesW = Math.max(560, regionInnerPad * 2 + regionCols * regionModW + (regionCols - 1) * regionGapX);
+      const regionModulesH = Math.max(120, regionMaxBottom - region.y + 12);
+      vpc.x = region.x + 12;
+      vpc.y = region.y + regionModulesH + 14;
+
+      const azW = SUBNET_W * 2 + SUBNET_GAP + 24;
+      const baseAZTotalW = azNames.length * azW + (azNames.length - 1) * AZ_GAP + 28;
+      const multiModules = [...multiAzGroups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      const multiLayouts = [];
+      let multiGroup = null;
+      let azTop = vpc.y + 44;
+
+      if (multiModules.length > 0) {
+        const multiCols = Math.max(1, Math.min(3, multiModules.length));
+        const contentW = multiCols * MODULE_W + (multiCols - 1) * 12 + 20;
+        const groupW = Math.max(420, contentW);
+        const groupX = vpc.x + 10;
+        const groupY = vpc.y + 34;
+        const cardHeights = multiModules.map(([, moduleNodes]) => {
+          const rows = Math.max(1, Math.ceil(moduleNodes.length / 2));
+          return 34 + 10 + rows * (NODE_H + NODE_MARGIN * 2) + (rows - 1) * NODE_GY + 10;
+        });
+        const rowCount = Math.ceil(multiModules.length / multiCols);
+        const rowHeights = Array.from({ length: rowCount }, () => 0);
+        cardHeights.forEach((h, i) => {
+          const row = Math.floor(i / multiCols);
+          rowHeights[row] = Math.max(rowHeights[row], h);
+        });
+        const rowTops = [];
+        let cursor = groupY + 28;
+        for (let r = 0; r < rowCount; r++) {
+          rowTops.push(cursor);
+          cursor += rowHeights[r] + 12;
+        }
+
+        multiModules.forEach(([modulePath, moduleNodes], i) => {
+          const col = i % multiCols;
+          const row = Math.floor(i / multiCols);
+          const x = groupX + 10 + col * (MODULE_W + 12);
+          const y = rowTops[row];
+          multiLayouts.push({ modulePath, nodes: moduleNodes, x, y, w: MODULE_W, h: cardHeights[i] });
+        });
+
+        const contentH = rowHeights.reduce((a, b) => a + b, 0) + Math.max(0, rowCount - 1) * 12;
+        const groupH = 28 + contentH + 10;
+        multiGroup = { x: groupX, y: groupY, w: groupW, h: groupH };
+        azTop = groupY + groupH + 12;
+        vpc.w = Math.max(baseAZTotalW, groupW + 20);
+      } else {
+        vpc.w = baseAZTotalW;
+      }
+
+      let maxAzH = 0;
+
+      azNames.forEach((azName, i) => {
+        const azX = vpc.x + 14 + i * (azW + AZ_GAP);
+        const lanes = grouped.get(azName) || { public: new Map(), private: new Map() };
+
+        const subnetLayouts = [];
+        ["public", "private"].forEach((laneName, laneIdx) => {
+          const laneX = azX + 10 + laneIdx * (SUBNET_W + SUBNET_GAP);
+          const modules = [...(lanes[laneName] || new Map()).entries()].sort((a, b) => a[0].localeCompare(b[0]));
+          let yCursor = azTop + 36;
+          const moduleLayouts = [];
+
+          modules.forEach(([modulePath, moduleNodes]) => {
+            const rows = Math.max(1, Math.ceil(moduleNodes.length / 2));
+            const modH = 34 + 10 + rows * (NODE_H + NODE_MARGIN * 2) + (rows - 1) * NODE_GY + 10;
+            moduleLayouts.push({ modulePath, nodes: moduleNodes, x: laneX + 8, y: yCursor, w: MODULE_W, h: modH });
+            yCursor += modH + 12;
+          });
+
+          const laneH = Math.max(220, yCursor - (azTop + 36) + 12);
+          subnetLayouts.push({
+            lane: laneName,
+            x: laneX,
+            y: azTop + 24,
+            w: SUBNET_W,
+            h: laneH,
+            modules: moduleLayouts
+          });
+        });
+
+        const azH = Math.max(subnetLayouts[0].h, subnetLayouts[1].h) + 36;
+        subnetLayouts.forEach(s => { s.h = azH - 36; });
+
+        azLayouts.push({
+          name: azName,
+          x: azX,
+          y: azTop,
+          w: azW,
+          h: azH,
+          subnets: subnetLayouts
+        });
+        maxAzH = Math.max(maxAzH, azH);
+      });
+
+      azLayouts.forEach(az => {
+        az.h = maxAzH;
+        az.subnets.forEach(s => { s.h = maxAzH - 36; });
+      });
+
+      vpc.h = maxAzH + 58;
+      if (multiGroup) {
+        vpc.h = (azTop - vpc.y) + maxAzH + 22;
+      }
+      region.w = Math.max(regionModulesW, vpc.w + 24);
+      region.h = (vpc.y - region.y) + vpc.h + 12;
+      cloud.w = Math.max(vpc.w, region.w) + 52;
+      cloud.h = (region.y - cloud.y) + region.h + 16;
+
+      return {
+        cloud,
+        region,
+        regionLayouts,
+        vpc,
+        multiGroup,
+        multiLayouts,
+        azLayouts,
+        width: cloud.x + cloud.w + 20,
+        height: cloud.y + cloud.h + 20
+      };
+    }
+
+    function addGroup(className, x, y, w, h, title, iconPath = "", opts = {}) {
+      const el = document.createElement("div");
+      el.className = `group ${className}`;
+      if (opts.clickable) el.classList.add("clickable");
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      const iconHtml = iconPath ? `<img src="${iconPath}" alt="" onerror="this.style.display='none'" />` : "";
+      el.innerHTML = `<div class="groupTitle">${iconHtml}<span>${title}</span></div>`;
+      if (opts.modulePath) {
+        el.dataset.modulePath = opts.modulePath;
+      }
+      if (typeof opts.onClick === "function") {
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          opts.onClick(ev);
+        });
+      }
+      mapEl.appendChild(el);
+      return el;
+    }
+
+    function drawMap(nodes, edges) {
+      state.layout.nodes = new Map();
+      const nested = layoutNested(nodes);
+
+      mapEl.style.width = `${Math.max(1180, nested.width)}px`;
+      mapEl.style.height = `${Math.max(760, nested.height)}px`;
+      mapEl.innerHTML = `<svg id="edgeSvg"></svg>`;
+
+      const svg = document.getElementById("edgeSvg");
+      svg.setAttribute("viewBox", `0 0 ${Math.max(1180, nested.width)} ${Math.max(760, nested.height)}`);
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow-dep" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="${getCssVar('--dep')}" />
+          </marker>
+          <marker id="arrow-ref" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="${getCssVar('--ref')}" />
+          </marker>
+        </defs>
+      `;
+
+      const appendNode = (n, nx, ny) => {
+        const nodeEl = document.createElement("div");
+        nodeEl.className = "node";
+        nodeEl.dataset.nodeId = n.id;
+        nodeEl.style.left = `${nx}px`;
+        nodeEl.style.top = `${ny}px`;
+        nodeEl.innerHTML = `
+          <img src="${n.icon.path}" alt="${n.awsService}" onerror="this.style.display='none'" />
+          <div class="nodeLabel">${(n.name || n.resourceType || n.address).slice(0, 34)}</div>
+        `;
+        nodeEl.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          onNodeClick(n, edges);
+        });
+        mapEl.appendChild(nodeEl);
+        state.layout.nodes.set(n.id, {
+          node: n,
+          el: nodeEl,
+          x: nx,
+          y: ny,
+          cx: nx + NODE_W / 2,
+          cy: ny + NODE_H / 2
+        });
+      };
+
+      addGroup("cloud", nested.cloud.x, nested.cloud.y, nested.cloud.w, nested.cloud.h, "AWS Cloud", cloudIcon());
+      addGroup("region", nested.region.x, nested.region.y, nested.region.w, nested.region.h, "Region");
+
+      nested.regionLayouts.forEach(mod => {
+        addGroup("module", mod.x, mod.y, mod.w, mod.h, mod.modulePath, "", {
+          modulePath: mod.modulePath,
+          clickable: true,
+          onClick: () => onModuleGroupClick(mod.modulePath)
+        });
+        mod.nodes.forEach((n, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const nx = mod.x + 10 + NODE_MARGIN + col * (NODE_W + NODE_GX + NODE_MARGIN * 2);
+          const ny = mod.y + 34 + NODE_MARGIN + row * (NODE_H + NODE_GY + NODE_MARGIN * 2);
+          appendNode(n, nx, ny);
+        });
+      });
+
+      addGroup("vpc", nested.vpc.x, nested.vpc.y, nested.vpc.w, nested.vpc.h, "Virtual private cloud (VPC)");
+
+      if (nested.multiGroup) {
+        addGroup("module", nested.multiGroup.x, nested.multiGroup.y, nested.multiGroup.w, nested.multiGroup.h, "Multi-AZ resources");
+        nested.multiLayouts.forEach(mod => {
+          addGroup("module", mod.x, mod.y, mod.w, mod.h, `${mod.modulePath} (multi-az)`, "", {
+            modulePath: mod.modulePath,
+            clickable: true,
+            onClick: () => onModuleGroupClick(mod.modulePath)
+          });
+          mod.nodes.forEach((n, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const nx = mod.x + 10 + NODE_MARGIN + col * (NODE_W + NODE_GX + NODE_MARGIN * 2);
+            const ny = mod.y + 34 + NODE_MARGIN + row * (NODE_H + NODE_GY + NODE_MARGIN * 2);
+            appendNode(n, nx, ny);
+          });
+        });
+      }
+
+      nested.azLayouts.forEach(az => {
+        addGroup("az", az.x, az.y, az.w, az.h, az.name);
+        az.subnets.forEach(subnet => {
+          const cls = subnet.lane === "public" ? "subnet-public" : "subnet-private";
+          const title = subnet.lane === "public" ? "Public subnet" : "Private subnet";
+          addGroup(cls, subnet.x, subnet.y, subnet.w, subnet.h, title);
+          subnet.modules.forEach(mod => {
+            addGroup("module", mod.x, mod.y, mod.w, mod.h, mod.modulePath, "", {
+              modulePath: mod.modulePath,
+              clickable: true,
+              onClick: () => onModuleGroupClick(mod.modulePath)
+            });
+            mod.nodes.forEach((n, idx) => {
+              const col = idx % 2;
+              const row = Math.floor(idx / 2);
+              const nx = mod.x + 10 + NODE_MARGIN + col * (NODE_W + NODE_GX + NODE_MARGIN * 2);
+              const ny = mod.y + 34 + NODE_MARGIN + row * (NODE_H + NODE_GY + NODE_MARGIN * 2);
+              appendNode(n, nx, ny);
+            });
+          });
+        });
+      });
+
+      drawEdges(svg, edges);
+      applyHighlightState(edges);
+      renderWarnings();
+    }
+
+    function drawEdges(svg, edges) {
+      const laneCount = new Map();
+      const frag = document.createDocumentFragment();
+      const OUTSIDE_PAD = 10;
+
+      for (const e of edges) {
+        const s = state.layout.nodes.get(e.source);
+        const t = state.layout.nodes.get(e.target);
+        if (!s || !t) continue;
+
+        const dx = t.cx - s.cx;
+        const dy = t.cy - s.cy;
+        const horizontal = Math.abs(dx) >= Math.abs(dy);
+
+        let startX, startY, endX, endY;
+        if (horizontal) {
+          const toRight = dx >= 0;
+          startX = toRight ? s.x + NODE_W + OUTSIDE_PAD : s.x - OUTSIDE_PAD;
+          startY = s.cy;
+          endX = toRight ? t.x - OUTSIDE_PAD : t.x + NODE_W + OUTSIDE_PAD;
+          endY = t.cy;
+        } else {
+          const toBottom = dy >= 0;
+          startX = s.cx;
+          startY = toBottom ? s.y + NODE_H + OUTSIDE_PAD : s.y - OUTSIDE_PAD;
+          endX = t.cx;
+          endY = toBottom ? t.y - OUTSIDE_PAD : t.y + NODE_H + OUTSIDE_PAD;
+        }
+
+        const laneKey = `${horizontal ? "H" : "V"}-${Math.round((startX + endX) / 2)}-${Math.round((startY + endY) / 2)}`;
+        const used = laneCount.get(laneKey) || 0;
+        laneCount.set(laneKey, used + 1);
+        const offset = ((used % 5) - 2) * 8;
+
+        let d;
+        if (horizontal) {
+          const midX = Math.round((startX + endX) / 2) + offset;
+          d = `M ${startX} ${startY} H ${midX} V ${endY} H ${endX}`;
+        } else {
+          const midY = Math.round((startY + endY) / 2) + offset;
+          d = `M ${startX} ${startY} V ${midY} H ${endX} V ${endY}`;
+        }
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", e.kind === "depends_on" ? getCssVar("--dep") : getCssVar("--ref"));
+        path.setAttribute("stroke-width", e.kind === "depends_on" ? "2" : "1.6");
+        if (e.kind !== "depends_on") path.setAttribute("stroke-dasharray", "6 4");
+        path.setAttribute("marker-end", e.kind === "depends_on" ? "url(#arrow-dep)" : "url(#arrow-ref)");
+        path.setAttribute("stroke-opacity", "0.55");
+        path.setAttribute("stroke-linecap", "round");
+        path.dataset.source = e.source;
+        path.dataset.target = e.target;
+        frag.appendChild(path);
+      }
+
+      svg.appendChild(frag);
+    }
+
+    function drawModuleGraphviz(graph, selectedModule) {
+      const modules = [...graph.modules];
+      const moduleByNodeID = new Map();
+      const moduleServices = new Map();
+      graph.nodes.forEach(n => {
+        moduleByNodeID.set(n.id, n.modulePath);
+        if (!moduleServices.has(n.modulePath)) moduleServices.set(n.modulePath, new Map());
+        const svcMap = moduleServices.get(n.modulePath);
+        const key = (n.awsService || n.resourceType || "service").toLowerCase();
+        svcMap.set(key, (svcMap.get(key) || 0) + 1);
+      });
+
+      let moduleEdges = [];
+      if (Array.isArray(graph.moduleEdges) && graph.moduleEdges.length > 0) {
+        moduleEdges = graph.moduleEdges.map(e => ({
+          source: e.source,
+          target: e.target,
+          kind: e.kind || "module_reference"
+        }));
+      } else {
+        const moduleEdgesMap = new Map();
+        graph.edges.forEach(e => {
+          const sMod = moduleByNodeID.get(e.source);
+          const tMod = moduleByNodeID.get(e.target);
+          if (!sMod || !tMod || sMod === tMod) return;
+          const k = `${sMod}|${tMod}`;
+          if (!moduleEdgesMap.has(k)) {
+            moduleEdgesMap.set(k, { source: sMod, target: tMod, kind: e.kind });
+          }
+        });
+        moduleEdges = [...moduleEdgesMap.values()];
+      }
+
+      let visibleSet;
+      if (selectedModule) {
+        visibleSet = new Set([selectedModule]);
+        moduleEdges.forEach(e => {
+          if (e.source === selectedModule) visibleSet.add(e.target);
+          if (e.target === selectedModule) visibleSet.add(e.source);
+        });
+      } else {
+        visibleSet = new Set(modules.map(m => m.path));
+      }
+
+      const visibleModules = modules.map(m => m.path).filter(p => visibleSet.has(p));
+      const visibleEdges = moduleEdges.filter(e => visibleSet.has(e.source) && visibleSet.has(e.target));
+
+      const width = Math.max(980, 420 + Math.max(1, visibleModules.length) * 160);
+      const height = Math.max(620, 240 + Math.max(1, visibleModules.length) * 86);
+      mapEl.style.width = `${width}px`;
+      mapEl.style.height = `${height}px`;
+      drawModuleFallback(graph, selectedModule, visibleModules, visibleEdges, moduleServices, width, height);
+      return;
+    }
+
+    function drawModuleFallback(graph, selectedModule, visibleModules, visibleEdges, moduleServices, width, height) {
+      mapEl.innerHTML = `<svg id="edgeSvg"></svg>`;
+      const svg = document.getElementById("edgeSvg");
+      svg.style.position = "absolute";
+      svg.style.inset = "0";
+      svg.style.width = "100%";
+      svg.style.height = "100%";
+      svg.style.pointerEvents = "none";
+      svg.style.zIndex = "6";
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow-dep" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#ef6c00" />
+          </marker>
+          <marker id="arrow-ref" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb" />
+          </marker>
+        </defs>
+      `;
+
+      addGroup("module", 24, 24, width - 48, height - 48, (selectedModule ? `${selectedModule} (Module dependency)` : "Module dependency graph"));
+
+      const indeg = new Map();
+      const adj = new Map();
+      visibleModules.forEach(m => {
+        indeg.set(m, 0);
+        adj.set(m, []);
+      });
+      visibleEdges.forEach(e => {
+        if (!indeg.has(e.source) || !indeg.has(e.target)) return;
+        indeg.set(e.target, indeg.get(e.target) + 1);
+        adj.get(e.source).push(e.target);
+      });
+
+      const q = [];
+      indeg.forEach((v, k) => { if (v === 0) q.push(k); });
+      const rank = new Map();
+      q.forEach(m => rank.set(m, 0));
+      while (q.length) {
+        const cur = q.shift();
+        const base = rank.get(cur) || 0;
+        (adj.get(cur) || []).forEach(nx => {
+          rank.set(nx, Math.max(rank.get(nx) || 0, base + 1));
+          indeg.set(nx, indeg.get(nx) - 1);
+          if (indeg.get(nx) === 0) q.push(nx);
+        });
+      }
+      visibleModules.forEach(m => { if (!rank.has(m)) rank.set(m, 0); });
+
+      const layers = new Map();
+      visibleModules.forEach(m => {
+        const r = rank.get(m) || 0;
+        if (!layers.has(r)) layers.set(r, []);
+        layers.get(r).push(m);
+      });
+      [...layers.keys()].forEach(r => layers.get(r).sort((a, b) => a.localeCompare(b)));
+
+      const MOD_W = 220;
+      const MOD_H = 100;
+      const xStart = 90;
+      const yStart = 88;
+      const xGap = 290;
+      const yGap = 130;
+      const pos = new Map();
+
+      [...layers.keys()].sort((a, b) => a - b).forEach(r => {
+        const arr = layers.get(r);
+        arr.forEach((modulePath, idx) => {
+          const x = xStart + r * xGap;
+          const y = yStart + idx * yGap;
+          const svcMap = moduleServices.get(modulePath) || new Map();
+          const svcTop = [...svcMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+          const svcText = svcTop.length > 0
+            ? `services: ${svcTop.map(([k, c]) => `${k}(${c})`).join(", ")}`
+            : "services: no services";
+
+          const nodeEl = document.createElement("div");
+          nodeEl.className = "node";
+          nodeEl.style.width = `${MOD_W}px`;
+          nodeEl.style.minHeight = `${MOD_H}px`;
+          nodeEl.style.left = `${x}px`;
+          nodeEl.style.top = `${y}px`;
+          nodeEl.innerHTML = `
+            <div class="nodeLabel" style="font-weight:700;font-size:12px;max-height:none;">${modulePath}</div>
+            <div class="nodeLabel" style="margin-top:6px;max-height:none;color:#64748b;">${svcText}</div>
+          `;
+          nodeEl.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.selectedModulePath = modulePath;
+            moduleFilter.value = modulePath;
+            render();
+          });
+          mapEl.appendChild(nodeEl);
+          pos.set(modulePath, { x, y, cx: x + MOD_W / 2, cy: y + MOD_H / 2 });
+        });
+      });
+
+      const frag = document.createDocumentFragment();
+      const sourceLaneCount = new Map();
+      visibleEdges.forEach(e => {
+        const s = pos.get(e.source);
+        const t = pos.get(e.target);
+        if (!s || !t) return;
+        const toRight = t.cx >= s.cx;
+        const sx = toRight ? s.x + MOD_W : s.x;
+        const sy = s.cy;
+        const tx = toRight ? t.x : t.x + MOD_W;
+        const ty = t.cy;
+
+        const laneKey = `${e.source}`;
+        const lane = sourceLaneCount.get(laneKey) || 0;
+        sourceLaneCount.set(laneKey, lane + 1);
+
+        const yOffset = ((lane % 3) - 1) * 8;
+        const dir = toRight ? 1 : -1;
+        const c1x = sx + dir * 84;
+        const c2x = tx - dir * 84;
+        const d = `M ${sx} ${sy} C ${c1x} ${sy + yOffset}, ${c2x} ${ty + yOffset}, ${tx} ${ty}`;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "none");
+        const isDep = e.kind === "depends_on";
+        const isDashed = !(isDep || e.kind === "module_reference");
+        path.setAttribute("stroke", isDep ? "#ef6c00" : "#2563eb");
+        path.setAttribute("stroke-width", "2.2");
+        if (isDashed) path.setAttribute("stroke-dasharray", "6 4");
+        path.setAttribute("marker-end", isDep ? "url(#arrow-dep)" : "url(#arrow-ref)");
+        path.setAttribute("stroke-opacity", "0.85");
+        path.setAttribute("stroke-linecap", "round");
+        frag.appendChild(path);
+      });
+      svg.appendChild(frag);
+
+      mapEl.onclick = (ev) => {
+        if (ev.target.closest(".node")) return;
+        if (moduleFilter.value !== "") {
+          state.selectedModulePath = "";
+          moduleFilter.value = "";
+          render();
+        }
+      };
+
+      detailBody.innerHTML = `<div class="meta">Module dependency view (built-in renderer).</div>`;
+      edgeList.innerHTML = visibleEdges.slice(0, 200)
+        .map(e => `<div class="edgeItem">${e.kind}: ${e.source} -> ${e.target}</div>`)
+        .join("") || `<div class="meta">No module-level dependencies.</div>`;
+      renderWarnings();
+      renderModuleDetails(graph, selectedModule, visibleEdges);
+    }
+
+    function renderModuleDetails(graph, selectedModule, visibleEdges) {
+      if (!selectedModule) {
+        detailBody.innerHTML = `<div class="meta">Module dependency view. Click a module node to focus neighborhood and view linked resources.</div>`;
+        return;
+      }
+
+      const resources = graph.nodes
+        .filter(n => n.modulePath === selectedModule)
+        .sort((a, b) => {
+          const at = `${a.resourceType || ""}:${a.name || a.address || ""}`;
+          const bt = `${b.resourceType || ""}:${b.name || b.address || ""}`;
+          return at.localeCompare(bt);
+        });
+      const outgoing = visibleEdges.filter(e => e.source === selectedModule).map(e => e.target);
+      const incoming = visibleEdges.filter(e => e.target === selectedModule).map(e => e.source);
+      const linkedModules = new Set([selectedModule, ...outgoing, ...incoming]);
+      const linkedResources = graph.nodes
+        .filter(n => linkedModules.has(n.modulePath))
+        .sort((a, b) => {
+          const am = `${a.modulePath || ""}:${a.resourceType || ""}:${a.name || a.address || ""}`;
+          const bm = `${b.modulePath || ""}:${b.resourceType || ""}:${b.name || b.address || ""}`;
+          return am.localeCompare(bm);
+        });
+
+      const resourceRows = resources
+        .map(r => `<div class="edgeItem">${r.resourceType}: ${r.name || r.address}</div>`)
+        .join("");
+      const linkedResourceRows = linkedResources
+        .map(r => `<div class="edgeItem">[${r.modulePath}] ${r.resourceType}: ${r.name || r.address}</div>`)
+        .join("");
+
+      detailBody.innerHTML = `
+        <p><b>Module</b><br/>${selectedModule}</p>
+        <p><b>Resource Count (Module Only)</b><br/>${resources.length}</p>
+        <p><b>Resource Count (Linked Modules Total)</b><br/>${linkedResources.length}</p>
+        <p><b>Depends On Modules</b><br/>${outgoing.length ? outgoing.join("<br/>") : "-"}</p>
+        <p><b>Required By Modules</b><br/>${incoming.length ? incoming.join("<br/>") : "-"}</p>
+        <h4>Resources (Module Only)</h4>
+        ${resourceRows || `<div class="meta">No resources in this module.</div>`}
+        <h4>Resources (Linked Modules)</h4>
+        ${linkedResourceRows || `<div class="meta">No linked resources.</div>`}
+      `;
+    }
+
+    function applyHighlightState(edges) {
+      const cards = [...mapEl.querySelectorAll('.node')];
+      const paths = [...document.querySelectorAll('#edgeSvg path[data-source]')];
+
+      cards.forEach(c => {
+        c.classList.remove("active");
+        c.style.opacity = "1";
+      });
+      paths.forEach(p => p.setAttribute("stroke-opacity", "0.35"));
+
+      if (!state.selectedNodeId) {
+        toggleDetail(false);
+        return;
+      }
+
+      const selected = state.layout.nodes.get(state.selectedNodeId);
+      if (selected) selected.el.classList.add("active");
+      toggleDetail(true);
+
+      let focus = state.highlightedIds;
+      if (!focus) {
+        focus = new Set([state.selectedNodeId]);
+        edges.forEach(e => {
+          if (e.source === state.selectedNodeId || e.target === state.selectedNodeId) {
+            focus.add(e.source);
+            focus.add(e.target);
+          }
+        });
+      }
+
+      cards.forEach(c => {
+        if (!focus.has(c.dataset.nodeId)) c.style.opacity = "0.18";
+      });
+      paths.forEach(p => {
+        const s = p.dataset.source;
+        const t = p.dataset.target;
+        if (focus.has(s) && focus.has(t)) p.setAttribute("stroke-opacity", "0.95");
+      });
+    }
+
+    async function onNodeClick(node, edges) {
+      state.selectedNodeId = node.id;
+      state.highlightedIds = null;
+      toggleDetail(true);
+
+      if (state.tab === "dependency") {
+        const resp = await fetch(`/api/v1/dependencies?sessionId=${encodeURIComponent(state.sessionId)}&nodeId=${encodeURIComponent(node.id)}&direction=downstream&depth=2`);
+        if (resp.ok) {
+          const g = await resp.json();
+          state.highlightedIds = new Set(g.nodes.map(n => n.id));
+        }
+      }
+
+      const related = edges.filter(e => e.source === node.id || e.target === node.id).slice(0, 150);
+      detailBody.innerHTML = `
+        <p><b>Address</b><br/>${node.address}</p>
+        <p><b>Type</b><br/>${node.resourceType}</p>
+        <p><b>Module</b><br/>${node.modulePath}</p>
+        <p><b>Scope</b><br/>${node.placementScope || '-'}</p>
+        <p><b>Placement Class</b><br/>${node.placementClass || inferPlacementClass(node)}</p>
+        <p><b>AWS Service</b><br/>${node.awsService}</p>
+        <p><b>Availability Zone</b><br/>${node.availabilityZone || '-'}</p>
+        <p><b>Availability Zones</b><br/>${(node.availabilityZones || []).join(', ') || '-'}</p>
+        <p><b>CIDR</b><br/>${node.cidrBlock || '-'}</p>
+        <p><b>Subnet CIDRs</b><br/>${(node.subnetCidrs || []).join(', ') || '-'}</p>
+        <p><b>Subnet</b><br/>${node.subnetType || '-'} ${node.subnetId ? '(' + node.subnetId + ')' : ''}</p>
+        <p><b>Icon</b><br/>${node.icon.path}<br/>(${node.icon.fallbackLevel})</p>
+        <p><b>Depends On</b><br/>${(node.dependsOn || []).join('<br/>') || '-'}</p>
+      `;
+      edgeList.innerHTML = related.map(e => `<div class="edgeItem">${e.kind}: ${e.source} -> ${e.target}</div>`).join("") || `<div class="meta">No related edges.</div>`;
+
+      applyHighlightState(edges);
+    }
+
+    function renderWarnings() {
+      warningsEl.innerHTML = (state.graph.meta.warnings || []).slice(0, 30)
+        .map(w => `<div class="warn">${w}</div>`).join("") || `<div class="meta">No warnings.</div>`;
+    }
+
+    function renderDefaultPanel(edges) {
+      detailBody.innerHTML = `<div class="meta">No node selected.</div>`;
+      edgeList.innerHTML = edges.slice(0, 150)
+        .map(e => `<div class="edgeItem">${e.kind}: ${e.source} -> ${e.target}</div>`)
+        .join("") || `<div class="meta">No edges.</div>`;
+    }
+
+    function clearSelection(edges) {
+      state.selectedNodeId = "";
+      state.highlightedIds = null;
+      applyHighlightState(edges);
+      renderDefaultPanel(edges);
+      toggleDetail(false);
+    }
+
+    function toggleDetail(open) {
+      const canvas = document.getElementById("canvas");
+      if (open) canvas.classList.add("detail-open");
+      else canvas.classList.remove("detail-open");
+    }
+
+    function render() {
+      if (!state.graph) return;
+      const { nodes, edges } = computeVisibleGraph();
+      if (state.tab === "module") {
+        const focus = moduleFilter.value || state.selectedModulePath;
+        drawModuleGraphviz(state.graph, focus);
+        toggleDetail(true);
+      } else {
+        drawMap(nodes, edges);
+        if (state.selectedNodeId) {
+          const node = nodes.find(n => n.id === state.selectedNodeId);
+          if (node) onNodeClick(node, edges);
+        } else {
+          renderDefaultPanel(edges);
+          toggleDetail(false);
+        }
+      }
+    }
+
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activateTab(btn.dataset.tab);
+        state.highlightedIds = null;
+        render();
+      });
+    });
+
+    moduleFilter.addEventListener("change", () => {
+      state.selectedModulePath = moduleFilter.value || "";
+      state.highlightedIds = null;
+      render();
+    });
+
+    mapEl.addEventListener("click", (ev) => {
+      if (state.tab === "module") return;
+      const moduleGroup = ev.target.closest(".group.module.clickable");
+      if (moduleGroup && moduleGroup.dataset.modulePath) {
+        ev.stopPropagation();
+        onModuleGroupClick(moduleGroup.dataset.modulePath);
+        return;
+      }
+      if (ev.target.closest(".node")) return;
+      const { edges } = computeVisibleGraph();
+      clearSelection(edges);
+    });
+
+    function activateTab(tabName) {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      const btn = document.querySelector(`.tabs button[data-tab="${tabName}"]`);
+      if (btn) btn.classList.add("active");
+      state.tab = tabName;
+    }
+
+    function onModuleGroupClick(modulePath) {
+      if (!modulePath) return;
+      state.selectedModulePath = modulePath;
+      moduleFilter.value = modulePath;
+      activateTab("module");
+      state.selectedNodeId = "";
+      state.highlightedIds = null;
+      render();
+    }
+
+    document.getElementById("upload").addEventListener("change", async ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        await uploadFile(file);
+      } catch (err) {
+        alert(err.message || "upload failed");
+      }
+    });
+
+    scanBtn.addEventListener("click", async () => {
+      bootOverlay.classList.remove("hidden");
+      bootError.textContent = "";
+      scanDirInput.focus();
+    });
+
+    scanDirBtn.addEventListener("click", async () => {
+      try {
+        await scanFolder(scanDirInput.value);
+      } catch (err) {
+        showBootError(err.message);
+      }
+    });
+
+    scanDirInput.addEventListener("keydown", async (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      try {
+        await scanFolder(scanDirInput.value);
+      } catch (err) {
+        showBootError(err.message);
+      }
+    });
+
+    bootUpload.addEventListener("change", async ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        await uploadFile(file);
+      } catch (err) {
+        showBootError(err.message);
+      }
+    });
+  </script>
+</body>
+</html>

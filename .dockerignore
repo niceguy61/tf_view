@@ -1,0 +1,13 @@
+.git
+.gitignore
+.agents
+.terraform
+**/.terraform
+terraform
+data
+*.exe
+*.out
+*.log
+tmp
+node_modules
+.terraform

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Terraform Architecture Webapp"
+  short_description: "Build Go web UI for module-based Terraform AWS architecture graphs"
+  default_prompt: "Implement a Go web app that ingests Terraform plan JSON and renders module and dependency-focused AWS architecture views."
+policy:
+  allow_implicit_invocation: true

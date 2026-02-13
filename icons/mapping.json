@@ -1,0 +1,570 @@
+{
+  "total_icons": 868,
+  "total_mappings": 94,
+  "terraform_resources": [
+    {
+      "resource_type": "aws_instance",
+      "icon_path": "Resource-Icons_07312025/Res_Compute/Res_Amazon-EC2_Spot-Instance_48.svg",
+      "service": "ec2",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_ami",
+      "icon_path": "Resource-Icons_07312025/Res_Compute/Res_Amazon-EC2_Instance_48.svg",
+      "service": "ec2",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_lambda_function",
+      "icon_path": "Resource-Icons_07312025/Res_Compute/Res_AWS-Lambda_Lambda-Function_48.svg",
+      "service": "lambda",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_ecs_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Container-Service_ECS-Service-Connect_48.svg",
+      "service": "ecs",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_ecs_service",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Container-Service_Container-1_48.svg",
+      "service": "ecs",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_ecs_task_definition",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Container-Service_Task_48.svg",
+      "service": "ecs",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_eks_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Kubernetes-Service_EKS-on-Outposts_48.svg",
+      "service": "eks",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_eks_node_group",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Kubernetes-Service_EKS-on-Outposts_48.svg",
+      "service": "eks",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_eks_fargate_profile",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Kubernetes-Service_EKS-on-Outposts_48.svg",
+      "service": "eks",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_autoscaling_group",
+      "icon_path": "Architecture-Group-Icons_07312025/Auto-Scaling-group_32.svg",
+      "service": "autoscaling",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_autoscaling_launch_configuration",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Compute/64/Arch_Amazon-EC2-Auto-Scaling_64@5x.png",
+      "service": "autoscaling",
+      "category": "Compute"
+    },
+    {
+      "resource_type": "aws_s3_bucket",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_Amazon-Simple-Storage-Service_S3-Replication-Time-Control_48.svg",
+      "service": "s3",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_s3_bucket_object",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_Amazon-Simple-Storage-Service_S3-Replication_48.svg",
+      "service": "s3",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_ebs_volume",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_Amazon-Elastic-Block-Store_Volume_48.svg",
+      "service": "ebs",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_ebs_snapshot",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_Amazon-Elastic-Block-Store_Amazon-Data-Lifecycle-Manager_48.svg",
+      "service": "ebs",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_efs_file_system",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_Amazon-Elastic-File-System_EFS-One-Zone_48.svg",
+      "service": "efs",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_fsx_lustre_file_system",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_AWS-Backup_AWS-Backup-support-for-Amazon-FSx-for-NetApp-ONTAP_48.svg",
+      "service": "fsx",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_fsx_windows_file_system",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Storage/64/Arch_Amazon-FSx_64@5x.png",
+      "service": "fsx",
+      "category": "Storage"
+    },
+    {
+      "resource_type": "aws_db_instance",
+      "icon_path": "Resource-Icons_07312025/Res_Database/Res_Amazon-RDS_Multi-AZ_48.svg",
+      "service": "rds",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_db_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Database/Res_Amazon-RDS_Multi-AZ_48.svg",
+      "service": "rds",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_dynamodb_table",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Database/64/Arch_Amazon-DynamoDB_64@5x.png",
+      "service": "dynamodb",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_elasticache_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Database/Res_Amazon-ElastiCache_Cache-Node_48.svg",
+      "service": "elasticache",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_neptune_cluster",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Database/64/Arch_Amazon-Neptune_64@5x.png",
+      "service": "neptune",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_docdb_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Database/Res_Amazon-DocumentDB_Elastic-Clusters_48.svg",
+      "service": "documentdb",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_keyspaces_table",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Database/64/Arch_Amazon-Keyspaces_64@5x.png",
+      "service": "keyspaces",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_timestream_table",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Database/64/Arch_Amazon-Timestream_64@5x.png",
+      "service": "timestream",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_memorydb_cluster",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Database/64/Arch_Amazon-MemoryDB_64@5x.png",
+      "service": "memorydb",
+      "category": "Database"
+    },
+    {
+      "resource_type": "aws_vpc",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-VPC_Virtual-private-cloud-VPC_48.svg",
+      "service": "vpc",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_subnet",
+      "icon_path": "Architecture-Group-Icons_07312025/Private-subnet_32.svg",
+      "service": "subnet",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_internet_gateway",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-VPC_Internet-Gateway_48.svg",
+      "service": "igw",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_nat_gateway",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-VPC_NAT-Gateway_48.svg",
+      "service": "nat_gateway",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_route_table",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_AWS-App-Mesh_Virtual-Router_48.svg",
+      "service": "route_table",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_security_group",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-VPC_Network-Access-Control-List_48.svg",
+      "service": "security_group",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_vpc_endpoint",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-VPC_Endpoints_48.svg",
+      "service": "vpc_endpoint",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_vpc_peering_connection",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-VPC_Peering-Connection_48.svg",
+      "service": "vpc_peering",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_lb",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Elastic-Load-Balancing_Classic-Load-Balancer_48.svg",
+      "service": "alb",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_alb",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Networking-Content-Delivery/64/Arch_Elastic-Load-Balancing_64@5x.png",
+      "service": "alb",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_lb_target_group",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Elastic-Load-Balancing_Network-Load-Balancer_48.svg",
+      "service": "alb",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_cloudfront_distribution",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-CloudFront_Streaming-Distribution_48.svg",
+      "service": "cloudfront",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_route53_zone",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-Route-53_Route-Table_48.svg",
+      "service": "route53",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_api_gateway_rest_api",
+      "icon_path": "Resource-Icons_07312025/Res_Networking-Content-Delivery/Res_Amazon-API-Gateway_Endpoint_48.svg",
+      "service": "api_gateway",
+      "category": "Networking"
+    },
+    {
+      "resource_type": "aws_iam_user",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_AWS-Identity-and-Access-Management_64@5x.png",
+      "service": "iam",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_iam_role",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_AWS-Identity-and-Access-Management_64@5x.png",
+      "service": "iam",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_iam_policy",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_AWS-Identity-and-Access-Management_64@5x.png",
+      "service": "iam",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_kms_key",
+      "icon_path": "Resource-Icons_07312025/Res_Security-Identity-Compliance/Res_AWS-Key-Management-Service_External-Key-Store_48.svg",
+      "service": "kms",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_acm_certificate",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_AWS-Certificate-Manager_64@5x.png",
+      "service": "acm",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_secretsmanager_secret",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_AWS-Secrets-Manager_64@5x.png",
+      "service": "secrets_manager",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_waf_web_acl",
+      "icon_path": "Resource-Icons_07312025/Res_Security-Identity-Compliance/Res_AWS-WAF_Filtering-Rule_48.svg",
+      "service": "waf",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_guardduty_detector",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_Amazon-GuardDuty_64@5x.png",
+      "service": "guardduty",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_securityhub_account",
+      "icon_path": "Resource-Icons_07312025/Res_Security-Identity-Compliance/Res_AWS-Security-Hub_Finding_48.svg",
+      "service": "securityhub",
+      "category": "Security"
+    },
+    {
+      "resource_type": "aws_athena_workgroup",
+      "icon_path": "Resource-Icons_07312025/Res_Analytics/Res_Amazon-Athena_Data-Source-Connectors_48.svg",
+      "service": "athena",
+      "category": "Analytics"
+    },
+    {
+      "resource_type": "aws_emr_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Analytics/Res_Amazon-EMR_Cluster_48.svg",
+      "service": "emr",
+      "category": "Analytics"
+    },
+    {
+      "resource_type": "aws_redshift_cluster",
+      "icon_path": "Resource-Icons_07312025/Res_Analytics/Res_Amazon-Redshift_Dense-Compute-Node_48.svg",
+      "service": "redshift",
+      "category": "Analytics"
+    },
+    {
+      "resource_type": "aws_glue_job",
+      "icon_path": "Resource-Icons_07312025/Res_Analytics/Res_AWS-Glue_Data-Quality_48.svg",
+      "service": "glue",
+      "category": "Analytics"
+    },
+    {
+      "resource_type": "aws_kinesis_stream",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Media-Services/64/Arch_Amazon-Kinesis-Video-Streams_64@5x.png",
+      "service": "kinesis",
+      "category": "Analytics"
+    },
+    {
+      "resource_type": "aws_kinesis_firehose_delivery_stream",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Analytics/64/Arch_Amazon-Data-Firehose_64@5x.png",
+      "service": "firehose",
+      "category": "Analytics"
+    },
+    {
+      "resource_type": "aws_sqs_queue",
+      "icon_path": "Resource-Icons_07312025/Res_Application-Integration/Res_Amazon-Simple-Queue-Service_Queue_48.svg",
+      "service": "sqs",
+      "category": "Application Integration"
+    },
+    {
+      "resource_type": "aws_sns_topic",
+      "icon_path": "Resource-Icons_07312025/Res_Application-Integration/Res_Amazon-Simple-Notification-Service_Topic_48.svg",
+      "service": "sns",
+      "category": "Application Integration"
+    },
+    {
+      "resource_type": "aws_mq_broker",
+      "icon_path": "Resource-Icons_07312025/Res_Application-Integration/Res_Amazon-MQ_Broker_48.svg",
+      "service": "mq",
+      "category": "Application Integration"
+    },
+    {
+      "resource_type": "aws_cloudwatch_event_rule",
+      "icon_path": "Resource-Icons_07312025/Res_Application-Integration/Res_Amazon-EventBridge_Default-Event-Bus_48.svg",
+      "service": "eventbridge",
+      "category": "Application Integration"
+    },
+    {
+      "resource_type": "aws_sfn_state_machine",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_App-Integration/64/Arch_AWS-Step-Functions_64@5x.png",
+      "service": "step_functions",
+      "category": "Application Integration"
+    },
+    {
+      "resource_type": "aws_cloudformation_stack",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_AWS-Backup_AWS-Backup-for-AWS-CloudFormation_48.svg",
+      "service": "cloudformation",
+      "category": "Management"
+    },
+    {
+      "resource_type": "aws_cloudtrail",
+      "icon_path": "Resource-Icons_07312025/Res_Management-Governance/Res_AWS-CloudTrail_CloudTrail-Lake_48.svg",
+      "service": "cloudtrail",
+      "category": "Management"
+    },
+    {
+      "resource_type": "aws_cloudwatch_log_group",
+      "icon_path": "Resource-Icons_07312025/Res_Compute/Res_Amazon-EC2_Instance-with-CloudWatch_48.svg",
+      "service": "cloudwatch",
+      "category": "Management"
+    },
+    {
+      "resource_type": "aws_cloudwatch_metric_alarm",
+      "icon_path": "Resource-Icons_07312025/Res_Management-Governance/Res_Amazon-CloudWatch_Cross-account-Observability_48.svg",
+      "service": "cloudwatch",
+      "category": "Management"
+    },
+    {
+      "resource_type": "aws_config_config_rule",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Management-Governance/64/Arch_AWS-Config_64@5x.png",
+      "service": "config",
+      "category": "Management"
+    },
+    {
+      "resource_type": "aws_ssm_parameter",
+      "icon_path": "Resource-Icons_07312025/Res_Management-Governance/Res_AWS-Systems-Manager_Parameter-Store_48.svg",
+      "service": "systems_manager",
+      "category": "Management"
+    },
+    {
+      "resource_type": "aws_sagemaker_model",
+      "icon_path": "Resource-Icons_07312025/Res_Artificial-Intelligence/Res_Amazon-SageMaker-AI_Train_48.svg",
+      "service": "sagemaker",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_sagemaker_endpoint",
+      "icon_path": "Resource-Icons_07312025/Res_Artificial-Intelligence/Res_Amazon-SageMaker-AI_Train_48.svg",
+      "service": "sagemaker",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_comprehend_sentiment_detection_job",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Artificial-Intelligence/64/Arch_Amazon-Comprehend-Medical_64@5x.png",
+      "service": "comprehend",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_rekognition_collection",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Artificial-Intelligence/64/Arch_Amazon-Rekognition_64@5x.png",
+      "service": "rekognition",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_polly_speech_synthesis_task",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Artificial-Intelligence/64/Arch_Amazon-Polly_64@5x.png",
+      "service": "polly",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_translate_text_translation_job",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Artificial-Intelligence/64/Arch_Amazon-Translate_64@5x.png",
+      "service": "translate",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_lex_bot",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_Amazon-Simple-Storage-Service_S3-Glacier-Flexible-Retrieval_48.svg",
+      "service": "lex",
+      "category": "Machine Learning"
+    },
+    {
+      "resource_type": "aws_codecommit_repository",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Developer-Tools/64/Arch_AWS-CodeCommit_64@5x.png",
+      "service": "codecommit",
+      "category": "Developer Tools"
+    },
+    {
+      "resource_type": "aws_codebuild_project",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Developer-Tools/64/Arch_AWS-CodeBuild_64@5x.png",
+      "service": "codebuild",
+      "category": "Developer Tools"
+    },
+    {
+      "resource_type": "aws_codedeploy_app",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Developer-Tools/64/Arch_AWS-CodeDeploy_64@5x.png",
+      "service": "codedeploy",
+      "category": "Developer Tools"
+    },
+    {
+      "resource_type": "aws_codepipeline",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Developer-Tools/64/Arch_AWS-CodePipeline_64@5x.png",
+      "service": "codepipeline",
+      "category": "Developer Tools"
+    },
+    {
+      "resource_type": "aws_codeartifact_domain",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Developer-Tools/64/Arch_AWS-CodeArtifact_64@5x.png",
+      "service": "codeartifact",
+      "category": "Developer Tools"
+    },
+    {
+      "resource_type": "aws_ecr_repository",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Container-Registry_Registry_48.svg",
+      "service": "ecr",
+      "category": "Containers"
+    },
+    {
+      "resource_type": "aws_ecs_service",
+      "icon_path": "Resource-Icons_07312025/Res_Containers/Res_Amazon-Elastic-Container-Service_ECS-Service-Connect_48.svg",
+      "service": "ecs",
+      "category": "Containers"
+    },
+    {
+      "resource_type": "aws_backup_plan",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_AWS-Backup_Virtual-Machine-Monitor_48.svg",
+      "service": "backup",
+      "category": "Backup"
+    },
+    {
+      "resource_type": "aws_backup_vault",
+      "icon_path": "Resource-Icons_07312025/Res_Storage/Res_AWS-Backup_Virtual-Machine-Monitor_48.svg",
+      "service": "backup",
+      "category": "Backup"
+    },
+    {
+      "resource_type": "aws_elastic_beanstalk_application",
+      "icon_path": "Resource-Icons_07312025/Res_Compute/Res_AWS-Elastic-Beanstalk_Deployment_48.svg",
+      "service": "elasticbeanstalk",
+      "category": "Deployment"
+    },
+    {
+      "resource_type": "aws_elastic_beanstalk_environment",
+      "icon_path": "Resource-Icons_07312025/Res_Compute/Res_AWS-Elastic-Beanstalk_Deployment_48.svg",
+      "service": "elasticbeanstalk",
+      "category": "Deployment"
+    },
+    {
+      "resource_type": "aws_amplify_app",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Front-End-Web-Mobile/64/Arch_AWS-Amplify_64@5x.png",
+      "service": "amplify",
+      "category": "Frontend Web"
+    },
+    {
+      "resource_type": "aws_appsync_graphql_api",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_App-Integration/64/Arch_AWS-AppSync_64@5x.png",
+      "service": "appsync",
+      "category": "AppSync"
+    },
+    {
+      "resource_type": "aws_cognito_identity_pool",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_Amazon-Cognito_64@5x.png",
+      "service": "cognito",
+      "category": "Cognito"
+    },
+    {
+      "resource_type": "aws_cognito_user_pool",
+      "icon_path": "Architecture-Service-Icons_07312025/Arch_Security-Identity-Compliance/64/Arch_Amazon-Cognito_64@5x.png",
+      "service": "cognito",
+      "category": "Cognito"
+    },
+    {
+      "resource_type": "aws_datasync_agent",
+      "icon_path": "Resource-Icons_07312025/Res_Migration-Modernization/Res_AWS-Datasync_Agent_48.svg",
+      "service": "datasync",
+      "category": "Data Transfer"
+    },
+    {
+      "resource_type": "aws_datasync_task",
+      "icon_path": "Resource-Icons_07312025/Res_Migration-Modernization/Res_AWS-Datasync_Agent_48.svg",
+      "service": "datasync",
+      "category": "Data Transfer"
+    },
+    {
+      "resource_type": "aws_transfer_server",
+      "icon_path": "Resource-Icons_07312025/Res_Migration-Modernization/Res_AWS-Transfer-Family_AWS-FTPS_48.svg",
+      "service": "transfer",
+      "category": "Transfer"
+    },
+    {
+      "resource_type": "aws_dms_replication_instance",
+      "icon_path": "Resource-Icons_07312025/Res_Database/Res_AWS-Database-Migration-Service_Database-migration-workflow-or-job_48.svg",
+      "service": "dms",
+      "category": "Database Migration"
+    },
+    {
+      "resource_type": "aws_dms_endpoint",
+      "icon_path": "Resource-Icons_07312025/Res_Database/Res_AWS-Database-Migration-Service_Database-migration-workflow-or-job_48.svg",
+      "service": "dms",
+      "category": "Database Migration"
+    }
+  ]
+}

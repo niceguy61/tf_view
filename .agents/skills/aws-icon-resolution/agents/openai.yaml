@@ -1,0 +1,6 @@
+interface:
+  display_name: "AWS Icon Resolution"
+  short_description: "Map Terraform resources to AWS official icon assets"
+  default_prompt: "Resolve icon paths for Terraform graph nodes using repository AWS icon assets with deterministic fallback behavior."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,13 @@
+interface:
+  display_name: "Terraform AWS Graph Planner"
+  short_description: "Parse Terraform JSON into module-based AWS graph models"
+  default_prompt: "Convert terraform/plan.json into module-aware graph data with explicit dependencies and stable IDs."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "openaiDeveloperDocs"
+      description: "OpenAI Docs MCP server"
+      transport: "streamable_http"
+      url: "https://developers.openai.com/mcp"
