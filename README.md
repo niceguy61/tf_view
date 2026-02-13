@@ -73,5 +73,5 @@ Environment variables:
 PRs are welcome. If you have improvements for parsing accuracy, layout quality, or UX, feel free to open a pull request.
 
 ## Acknowledgements
-Built with OpenAI Codex (assistant-driven development).
-AWS architecture iconography and diagram references: https://aws.amazon.com/ko/architecture/icons/
+- Built with OpenAI Codex (assistant-driven development).
+- AWS architecture iconography and diagram references: https://aws.amazon.com/ko/architecture/icons/

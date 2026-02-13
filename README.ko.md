@@ -73,5 +73,5 @@ go run ./cmd/server
 PR 환영합니다. 파서 정확도, 레이아웃 품질, UX 개선 아이디어가 있다면 자유롭게 Pull Request를 열어주세요.
 
 ## Acknowledgements
-이 프로젝트는 OpenAI Codex를 활용해 개발되었습니다.
-AWS 아이콘 및 아키텍처 참조: https://aws.amazon.com/ko/architecture/icons/
+- 이 프로젝트는 OpenAI Codex를 활용해 개발되었습니다.
+- AWS 아이콘 및 아키텍처 참조: https://aws.amazon.com/ko/architecture/icons/
