@@ -11,6 +11,13 @@ Visualize Terraform infrastructure as an AWS-style architecture map with module/
 - HCL folder scan support
 - Node detail panel (scope, placement class, AZ, subnet, CIDR)
 
+## Screenshot
+Initial screen:
+![Terraform AWS Architecture Viewer initial screen](docs/app-home.png)
+
+After `Scan Folder`:
+![Terraform AWS Architecture Viewer scanned graph](docs/app-scanned.png)
+
 ## Why This Tool
 - Lightweight approach for fast implementation and iteration
 - Cleaner architecture/dependency readability than raw `terraform graph` (DOT/Graphviz)

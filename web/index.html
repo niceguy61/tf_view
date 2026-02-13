@@ -1227,6 +1227,19 @@
         showBootError(err.message);
       }
     });
+
+    (async function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const sid = (params.get("sessionId") || "").trim();
+      if (!sid) return;
+      try {
+        state.sessionId = sid;
+        await fetchGraph();
+        closeBootOverlay();
+      } catch (err) {
+        showBootError(err.message || "failed to load session");
+      }
+    })();
   </script>
 </body>
 </html>

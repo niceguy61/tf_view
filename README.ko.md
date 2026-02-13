@@ -11,6 +11,13 @@ Terraform 인프라를 AWS 아키텍처 스타일 맵으로 시각화하고, 모
 - Terraform HCL 폴더 스캔 지원
 - Node Detail 패널: scope, placement class, AZ, subnet, CIDR 표시
 
+## 스크린샷
+초기 화면:
+![Terraform AWS Architecture Viewer 초기 화면](docs/app-home.png)
+
+`Scan Folder` 이후:
+![Terraform AWS Architecture Viewer 스캔 완료 화면](docs/app-scanned.png)
+
 ## 이 도구의 장점
 - 경량화된 방식으로 빠르게 구현/적용 가능
 - `terraform graph`(DOT/Graphviz)보다 아키텍처/의존성 가독성이 높음
